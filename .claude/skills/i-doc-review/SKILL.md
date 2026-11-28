@@ -28,6 +28,8 @@ docs-only の変更をレビューする。新規指摘を行ってよい。
 | `issue_id` | str | 正規化済み Issue ID（GitHub 数値） |
 | `issue_ref` | str | 人間可読の Issue 参照（GitHub では `#<issue_id>`） |
 | `step_id` | str | 現在のステップ ID |
+| `git_remote` | str | git remote 名（`provider.<type>.git_remote` config から解決）。差分範囲の基点 `[git_remote]/[default_branch]` に使用 |
+| `default_branch` | str | default branch 名（`provider.<type>.default_branch` config から解決）。差分範囲の基点に使用 |
 | `cycle_count` | int | 現在のイテレーション |
 | `max_iterations` | int | サイクルの上限回数 |
 
@@ -63,7 +65,7 @@ $ARGUMENTS = <issue_id>
    ```
 4. 差分を確認:
    ```bash
-   cd [worktree_dir] && git diff main...HEAD
+   cd [worktree_dir] && git diff [git_remote]/[default_branch]...HEAD
    ```
 
 ### Step 2: レビュー
@@ -88,6 +90,42 @@ cd [worktree_dir] && python3 scripts/check_doc_links.py [changed-markdown-files.
 ### Step 4: 結果を Issue にコメント
 
 Must Fix / Should Fix を整理して Issue にコメントする。
+
+**verdict マーカーの無条件付与（必須）**: 判定コメントには **常に** `--verdict-step doc-review --verdict-status <STATUS>` を付ける。`<STATUS>` は本 skill が「Verdict 出力」で返す status（`PASS` / `RETRY` / `ABORT`）に置き換える。CLI が body 1 行目に `<!-- kaji-verdict: step=doc-review status=<STATUS> -->` を付け、`uv run kaji issue resolve-verdict --step doc-review` と runner の comment fallback はこの marker で発行元 step を特定する。PASS でも省略しない（条件付きの付与は禁止。[docs/dev/shared_skill_rules.md § verdict マーカー契約](../../../docs/dev/shared_skill_rules.md#verdict-マーカー契約producer-consumer)）。投稿前に判定を確定してから status を決める。末尾の `---VERDICT---` ブロックの status も `<STATUS>` と同じ値にする。
+
+```bash
+uv run kaji issue comment [issue_id] --commit \
+  --verdict-step doc-review --verdict-status <STATUS> \
+  --body-file - <<'EOF'
+# docs レビュー結果
+
+## 概要
+
+(一言で言うとどうだったか)
+
+## 指摘事項 (Must Fix)
+
+- [ ] **[対象ファイル:行]**: (指摘内容と根拠)
+
+## 改善提案 (Should Fix)
+
+- (任意の改善提案。なければ「なし」)
+
+## リンクチェック結果
+
+(Step 3 の `check_doc_links.py` の出力)
+
+---VERDICT---
+status: <STATUS>
+reason: |
+  (判定理由)
+evidence: |
+  (具体的根拠)
+suggestion: |
+  (次のアクション)
+---END_VERDICT---
+EOF
+```
 
 ## Verdict 出力
 

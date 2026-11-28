@@ -15,13 +15,15 @@ Supported environments: Linux / macOS / WSL2 (native Windows is not supported â€
 ## Quickstart
 
 Prerequisites: [uv](https://docs.astral.sh/uv/) / [gh](https://cli.github.com/) /
+[jq](https://jqlang.org/) (the workflow skills call it from shell steps; check with `jq --version`) /
 an agent CLI (the default is [Claude Code](https://claude.com/claude-code); switch to
 codex with `scripts/set_agent.py`, which keeps kaji-owned `.kaji/wf/official/**`
 read-only and writes the converted variants under `.kaji/wf/custom/**`).
 The default `headless` runner needs no terminal. To use the interactive terminal runner
 (`execution.agent_runner = "interactive_terminal"`), set `interactive_terminal_backend = "herdr"` and
-run kaji inside a Herdr 0.8.2+ pane (tmux is not needed). The tmux backend (the default when unset,
-requires tmux 3.1+) is deprecated since kaji v0.23.0 and will be removed in a subsequent release.
+run kaji inside a Herdr 0.8.2+ pane (tmux is not needed). Herdr is the default and only backend: the
+tmux backend was removed in kaji v0.24.0, and `interactive_terminal_backend = "tmux"` fails config
+loading even for headless runs.
 
 ```bash
 # 1. On GitHub, click "Use this template" to create your own repository, then clone it

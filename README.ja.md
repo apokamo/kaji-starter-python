@@ -15,12 +15,14 @@
 ## Quickstart
 
 前提: [uv](https://docs.astral.sh/uv/) / [gh](https://cli.github.com/) /
+[jq](https://jqlang.org/)（workflow の skill が shell 手順で使う。`jq --version` で確認）/
 agent CLI（既定は [Claude Code](https://claude.com/claude-code)。codex への
 寄せ替えは `scripts/set_agent.py`。kaji 所有の `.kaji/wf/official/**` は書き換えず、
 変換結果は `.kaji/wf/custom/**` へ生成する）。既定の headless runner では terminal は不要。
 interactive terminal runner（`execution.agent_runner = "interactive_terminal"`）を使う場合は
 `interactive_terminal_backend = "herdr"` を設定し、Herdr 0.8.2+ の pane 内で実行する（tmux 不要）。
-tmux backend（未指定時の既定、tmux 3.1+ 必須）は kaji v0.23.0 で deprecated となり、後続 release で削除される。
+backend は Herdr が既定かつ唯一。tmux backend は kaji v0.24.0 で廃止され、`interactive_terminal_backend = "tmux"` は
+headless 実行でも設定読込エラーになる。
 
 ```bash
 # 1. GitHub 上で「Use this template」から自分の repository を作成して clone

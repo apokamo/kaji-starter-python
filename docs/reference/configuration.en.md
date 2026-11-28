@@ -15,15 +15,15 @@ Repository-wide settings for kaji. The authoritative spec for every key lives in
 | `paths.skill_dir` | `.claude/skills` | Location of the canonical skills |
 | `paths.design_dir` | unset (`draft/design`) | Location of design documents (repository-relative path). To change it, enable the commented example in `.kaji/config.toml` |
 | `execution.default_timeout` | `2400` | Per-step timeout in seconds |
-| `execution.agent_runner` | `headless` | Set to `interactive_terminal` to run the agent in a terminal pane (the `herdr` backend must run inside a Herdr 0.8.2+ pane; the deprecated tmux backend must run inside a tmux 3.1+ session; `headless` needs no terminal) |
-| `execution.interactive_terminal_backend` | unset (`tmux`) | Backend used when `agent_runner = "interactive_terminal"`: `herdr` (recommended; only starts inside a Herdr 0.8.2+ pane; tmux is not needed) or `tmux` (the default when unset, requires tmux 3.1+). **The tmux backend is deprecated since kaji v0.23.0** (`kaji run` warns on stderr; it will be removed in a subsequent release). To use the interactive terminal, set `herdr` explicitly or move to `headless`. See [tmux backend deprecation](https://github.com/apokamo/kaji/blob/main/docs/cli-guides/interactive-terminal-runner.md#tmux-backend-deprecation) in kaji |
+| `execution.agent_runner` | `headless` | Set to `interactive_terminal` to run the agent in a terminal pane (the `herdr` backend must run inside a Herdr 0.8.2+ pane; `headless` needs no terminal) |
+| `execution.interactive_terminal_backend` | unset (`herdr`) | Backend used when `agent_runner = "interactive_terminal"`. The only value is `herdr` (the default; only starts inside a Herdr 0.8.2+ pane; tmux is not needed). **The tmux backend was removed in kaji v0.24.0**: `"tmux"` in either `.kaji/config.toml` or `.kaji/config.local.toml` fails config loading even for headless runs. Remove it from both files or change it to `herdr`. See [Migrating from tmux](https://github.com/apokamo/kaji/blob/main/docs/cli-guides/interactive-terminal-runner.md#migrating-from-tmux) in kaji |
 | `execution.failure_triage` | `true` (default) | Classifies ERROR and eligible ABORT results, then records evidence comments, artifacts, and incident aggregation |
 | `execution.auto_recover` | `false` (default) | Opt-in to allow one automatic resume per recovery chain |
 | `incident.kind_label` / `initial_status_label` / `transient_label` | `incident` / `incident:investigating` / `incident:cause:transient` | Label names triage uses for incident Issues. kaji v0.21.0 changed the defaults to the `kaji:incident` family, so the old names created by `scripts/setup_labels.sh` are set explicitly |
 | `provider.type` | `github` | Repository's default provider. kaji supports only `github` (`local` was removed in kaji v0.23.0 and is now a configuration error) |
 | `provider.github.repo` | `<owner>/<repo>` | **Must be replaced when using the template, and committed before running any workflow** (if left uncommitted, the setting change leaks into your first feature PR) |
 | `provider.github.default_branch` | `main` | |
-| `provider.github.git_remote` | `origin` | Remote used for git push / fetch inside skills |
+| `provider.github.git_remote` | `origin` | Remote used for git push / fetch inside skills. Together with `default_branch`, `<git_remote>/<default_branch>` (after `git fetch`) is the base of `issue-start` worktrees, of feature-branch diff ranges in review skills, and of the baseline check's implementation-commit test |
 
 ## Run log output location
 

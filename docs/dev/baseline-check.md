@@ -78,8 +78,13 @@ Issue コメントの検索、pytest text の再パース、手動 3 タプル�
 ## 再測定・resume
 
 measure が artifact を書けるのは、非 design の実装 commit がなく、working tree が clean な
-場合だけ。実装 commit がある場合は再測定しない。
+場合だけ。実装 commit がある場合は再測定しない。実装 commit の有無は
+`<KAJI_GIT_REMOTE>/<KAJI_DEFAULT_BRANCH>..HEAD`（remote 側の default branch 基準。既定 `origin/main`）で
+判定する。ローカルの default branch は remote より古いことがあり、kaji の外で入った commit を
+実装 commit と誤判定するため使わない。
 
+- 基点 ref（`<git_remote>/<default_branch>`）が解決できない: `baseline_base_ref_unresolvable` で ABORT
+  （初回扱いで計測に進まない）
 - valid artifact の `measured_commit` が HEAD の ancestor: artifact をそのまま reuse
 - artifact 不在・不正・非 ancestor: `baseline_unrecoverable_post_implement` で ABORT
 - 実装前でも dirty tree: `dirty_worktree` で ABORT

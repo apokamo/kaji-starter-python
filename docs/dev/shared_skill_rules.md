@@ -27,7 +27,10 @@ kaji の [ADR 008](https://github.com/apokamo/kaji/blob/main/docs/adr/008-no-bac
 cross-skill 契約は skill の自由記述ではなく kaji CLI が付与する判定コメント先頭の marker を使う。
 
 - producer は `uv run kaji issue comment` に `--verdict-step <step> --verdict-status <STATUS>` を無条件付与する。CLI が body 1 行目へ `<!-- kaji-verdict: step=<step> status=<STATUS> -->` を埋め込む。
-- 現行 producer は `issue-review-code` / `i-dev-final-check` / `issue-implement` / `issue-review-design` / `issue-design`。
+- 現行 producer は `issue-review-code` / `i-dev-final-check` / `issue-implement` / `issue-review-design` / `issue-design` / `issue-review-ready` / `issue-fix-ready` / `issue-fix-design` / `issue-verify-design` / `issue-fix-code` / `issue-verify-code` / `i-doc-update` / `i-doc-review` / `i-doc-fix` / `i-doc-verify` / `i-doc-final-check` / `issue-close`。
+- `issue-close` は PASS のときだけ報告コメントを投稿するため `--verdict-status PASS` を固定で付ける（ABORT 時はコメントを投稿せず stdout に verdict を出す）。
+- `issue-start` は SKILL.md ではなく exec_script の entry（`kaji_harness.issue_start`）が同じ marker `<!-- kaji-verdict: step=start status=PASS -->` を付けて PASS のときだけ報告を投稿する（ABORT 時はコメントを投稿しない）。
+- `issue-fix-ready` は producer であると同時に review-ready 判定の consumer でもある。1 行目が `<!-- kaji-verdict: step=review-ready ` で始まる最新コメント 1 件だけを選び、行全体を marker 文法で検証する。marker 無し・最新 marker 不正・最新 status が RETRY 以外は ABORT し、古い RETRY や見出し検索には遡らない。
 - consumer の `issue-design` は body 1 行目の marker だけを参照し、`BACK` / `BACK_DESIGN` を design 再入として扱う。旧見出しや checkbox regex の fallback は残さない。
 - step は `^[a-z][a-z0-9_-]*$`、status は `PASS` / `RETRY` / `ABORT` / `BACK` / `BACK_<UPPER>`。不正語彙や片方だけの指定は CLI が fail-loud に拒否する。
 
@@ -76,8 +79,9 @@ agent step の hard deadline は延長されず、prompt のコンテキスト�
 - 互換導線: `.agents/skills/` の symlink（Claude 以外の agent 向け）
 
 新規スキル追加や改名時は `.claude/skills/` を先に更新し、`.agents/skills/` に symlink を追加する。
-codex step で使う skill では `.agents/skills/<skill>/SKILL.md` が必須で、欠けていると `kaji run` /
-`kaji validate` の preflight がエラーにする（`scripts/set_agent.py` で codex へ寄せ替える場合も同様。
+codex step で使う skill では、step の workdir から Git repo root までのどこか（通常は repo root の
+`.agents/skills/`）に `<skill>/SKILL.md` が必須で、欠けていると `uv run kaji run` / `uv run kaji validate` の
+preflight がエラーにする（`scripts/set_agent.py` で codex へ寄せ替える場合も同様。
 `exec_script` の `baseline-precheck` は対象外）。
 
 ## auto close keyword 回避規約
@@ -144,7 +148,8 @@ artifact（env `KAJI_VERDICT_PATH`）→ stdout のみで解決する。Issue �
 2. **stdout（互換 fallback）**: 同じ block を stdout にも出力する
 3. **artifact `verdict.yaml`（primary / 書き込みは最後）**: コンテキスト変数
    `verdict_path` が指す絶対パスへ、`status` / `reason` / `evidence` / `suggestion` の
-   pure YAML（delimiter なし）を保存する。interactive terminal runner では
+   pure YAML（delimiter なし）を公開する。agent step は `verdict_path` を直接書かず、prompt の
+   `kaji verdict publish` で検証済みの内容を原子的に公開する。interactive terminal runner では
    `verdict.yaml` の出現が次 step への完了トリガになるため、外部副作用
    （Issue comment 投稿等）を完了してから最後に保存する
 

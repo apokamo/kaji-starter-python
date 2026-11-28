@@ -15,15 +15,15 @@ kaji の repository 共通設定。設定仕様の正本は kaji 本体の
 | `paths.skill_dir` | `.claude/skills` | skill 正本の置き場 |
 | `paths.design_dir` | 未指定（`draft/design`） | 設計書の置き場（repository 相対 path）。変更する場合は `.kaji/config.toml` のコメント例を有効化する |
 | `execution.default_timeout` | `2400` | step あたりの timeout 秒 |
-| `execution.agent_runner` | `headless` | `interactive_terminal` に変えると terminal pane で agent が動く（`herdr` backend は Herdr 0.8.2+ の pane 内、deprecated の tmux backend は tmux 3.1+ のセッション内で実行。`headless` は terminal 不要） |
-| `execution.interactive_terminal_backend` | 未指定（`tmux`） | `agent_runner = "interactive_terminal"` のときの backend。`herdr`（推奨。Herdr 0.8.2+ の pane 内でのみ起動可。tmux は不要）または `tmux`（未指定時の既定、tmux 3.1+ 必須）。**tmux backend は kaji v0.23.0 で deprecated**（`kaji run` が stderr に警告し、後続 release で削除予定）。interactive terminal を使う場合は `herdr` を明示するか `headless` に移行する。詳細は kaji 本体の [tmux backend deprecation](https://github.com/apokamo/kaji/blob/main/docs/cli-guides/interactive-terminal-runner.md#tmux-backend-deprecation) を参照 |
+| `execution.agent_runner` | `headless` | `interactive_terminal` に変えると terminal pane で agent が動く（`herdr` backend は Herdr 0.8.2+ の pane 内で実行。`headless` は terminal 不要） |
+| `execution.interactive_terminal_backend` | 未指定（`herdr`） | `agent_runner = "interactive_terminal"` のときの backend。値は `herdr` のみ（既定。Herdr 0.8.2+ の pane 内でのみ起動可。tmux は不要）。**tmux backend は kaji v0.24.0 で廃止**され、`.kaji/config.toml` / `.kaji/config.local.toml` のどちらかに `"tmux"` があると headless 実行でも設定読込エラーになる。両方から削除するか `herdr` に変える。詳細は kaji 本体の [Migrating from tmux](https://github.com/apokamo/kaji/blob/main/docs/cli-guides/interactive-terminal-runner.md#migrating-from-tmux) を参照 |
 | `execution.failure_triage` | `true`（既定） | ERROR / 対象 ABORT を分類し、証跡コメント・artifact・incident 集約を行う |
 | `execution.auto_recover` | `false`（既定） | recovery chain ごと1回の自動再開を許可する opt-in |
 | `incident.kind_label` / `initial_status_label` / `transient_label` | `incident` / `incident:investigating` / `incident:cause:transient` | triage が起票する incident Issue のラベル名。kaji v0.21.0 の既定名は `kaji:incident` 系に変わったため、`scripts/setup_labels.sh` が作る旧名を明示している |
 | `provider.type` | `github` | repository 既定の provider。kaji は `github` のみをサポートする（`local` は kaji v0.23.0 で削除され、指定すると設定エラー） |
 | `provider.github.repo` | `<owner>/<repo>` | **template 利用時に必ず書き換え、workflow を回す前に commit する**（未 commit のまま実行すると設定変更が最初の feature PR に混入する） |
 | `provider.github.default_branch` | `main` | |
-| `provider.github.git_remote` | `origin` | skill 内 git push / fetch の対象 remote |
+| `provider.github.git_remote` | `origin` | skill 内 git push / fetch の対象 remote。`default_branch` と組み合わせた `<git_remote>/<default_branch>`（`git fetch` 後）が、`issue-start` の worktree の基点、レビュー系 skill の差分範囲の基点、baseline check の実装 commit 判定の基点になる |
 
 ## 実行ログの出力先
 
