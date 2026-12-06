@@ -23,7 +23,11 @@ The default `headless` runner needs no terminal. To use the interactive terminal
 (`execution.agent_runner = "interactive_terminal"`), set `interactive_terminal_backend = "herdr"` and
 run kaji inside a Herdr 0.8.2+ pane (tmux is not needed). Herdr is the default and only backend: the
 tmux backend was removed in kaji v0.24.0, and `interactive_terminal_backend = "tmux"` fails config
-loading even for headless runs.
+loading even for headless runs. With the interactive terminal runner, agent steps publish their verdict with
+`kaji verdict publish` from the first `kaji` on the PATH of the agent's shell, which can load your shell profile.
+If you also have a global `kaji` (for example from `uv tool install kaji`), keep it at the same or a newer
+version than the kaji pinned in `pyproject.toml`; an older one fails with `invalid choice: 'verdict'`.
+`which -a kaji` lists the `kaji` executables on your PATH.
 
 ```bash
 # 1. On GitHub, click "Use this template" to create your own repository, then clone it

@@ -123,8 +123,8 @@ wheels = [
 
 [[package]]
 name = "kaji"
-version = "0.26.0"
-source = { git = "https://github.com/apokamo/kaji?tag=v0.26.0#7cad34fcca58b8b65c7a07630d711225112c7617" }
+version = "0.27.0"
+source = { git = "https://github.com/apokamo/kaji?tag=v0.27.0#89f111ed7df0b50bc67bc9ff6a5aa20757776505" }
 dependencies = [
     { name = "jq" },
     { name = "pydantic" },
@@ -554,7 +554,7 @@ dev = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "kaji", git = "https://github.com/apokamo/kaji?tag=v0.26.0" },
+    { name = "kaji", git = "https://github.com/apokamo/kaji?tag=v0.27.0" },
     { name = "markdown-it-py", specifier = ">=3.0" },
     { name = "mypy", specifier = ">=1.10.0" },
     { name = "pytest", specifier = ">=8.0.0" },

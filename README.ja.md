@@ -22,7 +22,11 @@ agent CLI（既定は [Claude Code](https://claude.com/claude-code)。codex へ�
 interactive terminal runner（`execution.agent_runner = "interactive_terminal"`）を使う場合は
 `interactive_terminal_backend = "herdr"` を設定し、Herdr 0.8.2+ の pane 内で実行する（tmux 不要）。
 backend は Herdr が既定かつ唯一。tmux backend は kaji v0.24.0 で廃止され、`interactive_terminal_backend = "tmux"` は
-headless 実行でも設定読込エラーになる。
+headless 実行でも設定読込エラーになる。interactive terminal runner では、agent の step が
+`kaji verdict publish` で verdict を公開する。このとき使われるのは agent のシェル（シェルの profile を読む）の PATH で
+最初に見つかる `kaji` である。global の `kaji`（`uv tool install kaji` など）も入れている場合は、`pyproject.toml` で
+pin した kaji と同じか新しい版に保つ。古いと `invalid choice: 'verdict'` で失敗する。PATH 上の `kaji` は
+`which -a kaji` で一覧できる。
 
 ```bash
 # 1. GitHub 上で「Use this template」から自分の repository を作成して clone
