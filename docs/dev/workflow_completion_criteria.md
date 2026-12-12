@@ -45,6 +45,11 @@ production / staging 固有環境、外部サービスの非同期応答、admin
 
 ### Issue 本文の形式
 
+見出しは `.kaji/config.toml` の `[output] language` に従う。既定の `en` では `## Completion criteria` /
+`### Post-workflow checks` / `#### When it can be checked`、`ja` では以下の日本語見出しになる。skill はどちらの見出しも
+同じ見出しとして読む（対応表の正本: [`.claude/skills/_shared/output-language.md`](../../.claude/skills/_shared/output-language.md) § 5）。
+以下は `ja` の例。
+
 事後確認がある場合は、`## 完了条件` 内の**末尾サブセクション**を次の名前に統一する。
 
 ```markdown
@@ -270,6 +275,11 @@ rm -f -- "$BODY_FILE"
   [§ 確認できる時期の書き方](#確認できる時期の書き方) の書式で転記する
 - 既存 open Issue の完全一致タイトルを検索して再利用し、親本文の
   `<!-- kaji-follow-up-issue: <issue-id> -->` マーカーで再実行時の重複を防ぐ
+- マーカーは**行全体がマーカーだけの行**に限る。親本文は行全体が
+  `<!-- kaji-follow-up-issue: <数字> -->` の行、follow-up 本文は行全体が
+  `<!-- kaji-follow-up-parent: <親の issue_ref> -->` の行だけをマーカーとし、行の一部に同じ文字列を含む行
+  （表・インラインコード・説明文）、ID が数字でない行、行中に CR を含む行は数えない。比較の前に各行の
+  行末の CR だけを除く（CRLF の本文を受理する）
 - マーカーの参照先を再利用できるのは、その Issue が **open** かつタイトル・親マーカーが
   一致する場合だけとする。close 済みの Issue は再利用しない
 - follow-up 作成後に親マーカー追記が失敗した場合、再実行時は既存 open Issue を再利用する

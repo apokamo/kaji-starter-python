@@ -29,6 +29,16 @@ If you also have a global `kaji` (for example from `uv tool install kaji`), keep
 version than the kaji pinned in `pyproject.toml`; an older one fails with `invalid choice: 'verdict'`.
 `which -a kaji` lists the `kaji` executables on your PATH.
 
+Agent instructions live only in `AGENTS.md` (there is no `CLAUDE.md`). Claude Code reads `AGENTS.md` from v2.1.277
+(v2.1.281 for some sessions, such as Amazon Bedrock or with telemetry disabled). With the default Project instructions
+setting in `/config` (`claude-md-or-agents-md`), it does not read `AGENTS.md` when a `CLAUDE.md` (including
+`CLAUDE.local.md` and `.claude/CLAUDE.md`) exists in the working folder or a folder above it; remove that file or choose
+`claude-md-and-agents-md`. See kaji's [README § Prerequisites](https://github.com/apokamo/kaji#prerequisites).
+
+Agents write Issue comments, Issue / PR bodies, design documents, and verdict text in English by default. To use
+another language, set `[output] language` in `.kaji/config.toml` (for example `language = "ja"`). Reports that kaji
+writes itself are always in English.
+
 ```bash
 # 1. On GitHub, click "Use this template" to create your own repository, then clone it
 

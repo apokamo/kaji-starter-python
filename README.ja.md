@@ -28,6 +28,15 @@ headless 実行でも設定読込エラーになる。interactive terminal runne
 pin した kaji と同じか新しい版に保つ。古いと `invalid choice: 'verdict'` で失敗する。PATH 上の `kaji` は
 `which -a kaji` で一覧できる。
 
+agent 向けの指示は `AGENTS.md` だけに置く（`CLAUDE.md` は無い）。Claude Code が `AGENTS.md` を読むのは v2.1.277 以降
+（Amazon Bedrock やテレメトリ無効など一部のセッションでは v2.1.281 以降）。`/config` の Project instructions が既定の
+`claude-md-or-agents-md` のとき、作業フォルダかその上位に `CLAUDE.md`（`CLAUDE.local.md`、`.claude/CLAUDE.md` を含む）が
+あると `AGENTS.md` を読まない。そのファイルを消すか、`claude-md-and-agents-md` を選ぶ。詳細は kaji の
+[README § Prerequisites](https://github.com/apokamo/kaji#prerequisites)。
+
+agent が書く Issue コメント、Issue / PR の本文、設計書、verdict の文章は既定で英語になる。別の言語にするには
+`.kaji/config.toml` の `[output] language` を設定する（例: `language = "ja"`）。kaji 自身が書く報告は常に英語。
+
 ```bash
 # 1. GitHub 上で「Use this template」から自分の repository を作成して clone
 

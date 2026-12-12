@@ -7,7 +7,7 @@
 | 変更種別 | 対象 | required gate |
 |----------|------|---------------|
 | 実行時コード変更 | `src/` / `tests/` / `Makefile` / `pyproject.toml` | `make check`（lint + format + typecheck + test） |
-| docs-only | `docs/` / `README.md` / `AGENTS.md` / `CLAUDE.md` / `.claude/skills/` | `make verify-docs`（doc link check） |
+| docs-only | `docs/` / `README.md` / `AGENTS.md` / `.claude/skills/` | `make verify-docs`（doc link check） |
 | 設定変更 | `.kaji/config.toml` / `.kaji/wf/**/*.yaml` | `make validate-workflows`（workflow YAML 変更時）+ 影響 docs の整合確認 |
 
 - 実行時コード変更を含む commit の前に、baseline が `clean` なら

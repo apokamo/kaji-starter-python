@@ -14,6 +14,7 @@ kaji の repository 共通設定。設定仕様の正本は kaji 本体の
 | `paths.artifacts_dir` | `.kaji/artifacts` | 実行ログ・run 記録の出力先（gitignored。§ 実行ログの出力先） |
 | `paths.skill_dir` | `.claude/skills` | skill 正本の置き場 |
 | `paths.design_dir` | 未指定（`draft/design`） | 設計書の置き場（repository 相対 path）。変更する場合は `.kaji/config.toml` のコメント例を有効化する |
+| `output.language` | `en` | agent が書く Issue コメント・Issue / PR 本文・設計書・verdict の文章の言語（BCP 47 形式の tag。例: `ja`）。kaji 自身が書く報告は常に英語。手動起動の skill は `uv run kaji config output-language` で実効値を得る。`.kaji/config.local.toml` では上書きできない |
 | `execution.default_timeout` | `2400` | step あたりの timeout 秒 |
 | `execution.agent_runner` | `headless` | `interactive_terminal` に変えると terminal pane で agent が動く（`herdr` backend は Herdr 0.8.2+ の pane 内で実行。`headless` は terminal 不要） |
 | `execution.interactive_terminal_backend` | 未指定（`herdr`） | `agent_runner = "interactive_terminal"` のときの backend。値は `herdr` のみ（既定。Herdr 0.8.2+ の pane 内でのみ起動可。tmux は不要）。**tmux backend は kaji v0.24.0 で廃止**され、`.kaji/config.toml` / `.kaji/config.local.toml` のどちらかに `"tmux"` があると headless 実行でも設定読込エラーになる。両方から削除するか `herdr` に変える。詳細は kaji 本体の [Migrating from tmux](https://github.com/apokamo/kaji/blob/main/docs/cli-guides/interactive-terminal-runner.md#migrating-from-tmux) を参照 |
