@@ -41,7 +41,7 @@ test-large:
 	pytest -m large
 
 verify-docs:
-	python3 scripts/check_doc_links.py docs/ README.md README.ja.md AGENTS.md .claude/skills/
+	python3 scripts/check_doc_links.py docs/ README.md README.ja.md AGENTS.md .claude/ .kaji/docs/
 
 setup:
 	uv sync

@@ -7,8 +7,9 @@
 
 - Python project 骨格（`src/` layout / `uv` / `ruff` / `mypy` / `pytest` / `Makefile`）
 - kaji 導入済み（dev dependency。`uv run kaji` で実行）
-- workflow YAML 3 本（GitHub provider、claude 単騎構成）
-- 汎用化済み skills 24 本（`.claude/skills/`。Claude 以外の agent は `.agents/skills/` 経由で参照。検証済み Issue 直列計画を作る `/series-create` を含む）
+- kaji の公式 workflow（`.kaji/wf/official/`: dev / docs / incident）と公式 skill（`.claude/skills/`。Claude 以外の
+  agent は `.agents/skills/` 経由で参照）を無改変で同梱。検証済み Issue 直列計画を作る `/kaji-series-create` も含む
+- 各 step の agent と model を選ぶ profile（既定: `claude-only`）
 
 対応環境: Linux / macOS / WSL2（native Windows は対象外。WSL2 を利用してください）。
 
@@ -16,9 +17,12 @@
 
 前提: [uv](https://docs.astral.sh/uv/) / [gh](https://cli.github.com/) /
 [jq](https://jqlang.org/)（workflow の skill が shell 手順で使う。`jq --version` で確認）/
-agent CLI（既定は [Claude Code](https://claude.com/claude-code)。codex への
-寄せ替えは `scripts/set_agent.py`。kaji 所有の `.kaji/wf/official/**` は書き換えず、
-変換結果は `.kaji/wf/custom/**` へ生成する）。既定の headless runner では terminal は不要。
+agent CLI（既定は [Claude Code](https://claude.com/claude-code)）。別の構成にするには `.kaji/config.toml` の profile を
+選ぶ: `codex-only`、`default`（Claude Code が作り Codex が確かめる）、`thorough`（Claude Code の effort を上げた構成）。
+1 回だけなら `kaji run --profile <name>`、固定するなら `[execution] profile` を `.kaji/config.toml`（全員）か
+`.kaji/config.local.toml`（自分だけ）に書く。
+
+既定の headless runner では terminal は不要。
 interactive terminal runner（`execution.agent_runner = "interactive_terminal"`）を使う場合は
 `interactive_terminal_backend = "herdr"` を設定し、Herdr 0.8.2+ の pane 内で実行する（tmux 不要）。
 backend は Herdr が既定かつ唯一。tmux backend は kaji v0.24.0 で廃止され、`interactive_terminal_backend = "tmux"` は
@@ -67,6 +71,9 @@ scripts/setup_labels.sh                    # type:*、epic、incident ラベル�
 uv run kaji issue create --title "..." --body-file issue.md --label type:feature
 uv run kaji run .kaji/wf/official/dev.yaml <issue-id>
 ```
+
+`uv run kaji doctor` は何も変更せずにセットアップを点検する。PR 作成後、workflow は Codex の自動レビュー
+（`chatgpt-codex-connector[bot]`）を最大 1 分ほど待ち、bot が無ければ同梱の `/kaji-review` skill で続行する。
 
 GitHub ラベル（`type:*`、`epic`、`incident:*`）は template では複製されないため、`scripts/setup_labels.sh` で
 一度だけ作成する（workflow の起票がこのラベルに依存する）。

@@ -28,9 +28,9 @@ htmlcov/
 secrets/
 
 # kaji — run ログ（肥大化するため tracked にしない）
-.kaji/artifacts/
+.kaji-artifacts/
 
-# ログファイル全般（stray な *.log が issue-close の安全ガードを誤発火させないため）
+# ログファイル全般（stray な *.log が kaji-issue-close の安全ガードを誤発火させないため）
 *.log
 
 # kaji — per-user config overlay（`[execution]` / `[provider]` を key 単位で上書き。必要時に手書きで作成）

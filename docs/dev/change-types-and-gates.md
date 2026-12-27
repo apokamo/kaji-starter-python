@@ -14,7 +14,7 @@
   `source .venv/bin/activate && make check` を必ず通す
 - baseline が `known_failures` の場合だけ、`make check` を
   `make lint format typecheck validate-workflows` と
-  `python -m kaji_harness.scripts.baseline_precheck --compare` に分離する。
+  [baseline-check.md](../../.kaji/docs/dev/baseline-check.md#before-commit-and-in-later-reviews) の `--compare` に分離する。
   `--compare` は `verdict: ok` かつ regression 0 件を必須とする
 - docs のみの commit では `make check` を省略してよい（`make verify-docs` は通す）
 - 種別が混在する場合は、該当するすべての gate を通す

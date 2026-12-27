@@ -6,10 +6,10 @@ Skills are written in English. The artifacts they produce for people follow the 
 ## 1. Decide the output language
 
 1. If the prompt has the context variable `output_language`, use it.
-2. Otherwise (a skill started by hand, such as `/pr-fix`), run:
+2. Otherwise (a skill started by hand, such as `/kaji-pr-fix`), run:
 
    ```bash
-   uv run kaji config output-language 2>/dev/null || echo en
+   kaji config output-language 2>/dev/null || echo en
    ```
 
    The command prints the `[output] language` value of `.kaji/config.toml` (default `en`).
@@ -24,7 +24,9 @@ use the lowercased primary subtag (`ja-JP` → `ja`).
   design documents, and the verdict `reason` / `evidence` / `suggestion`.
 - Write headings in the output language. When a skill names a heading in English:
   - if the table in section 5 has a column for the output language, use that column's text exactly;
-  - otherwise, translate the English name into the output language with the same meaning.
+  - otherwise, translate the English name into the output language with the same meaning. Exception: write
+    `Completion criteria`, `Post-workflow checks`, and `When it can be checked` in English. `kaji issue criteria`,
+    `kaji issue create-pr`, and `kaji close finish` recognize only the names in that table.
 - Never translate the machine-matched tokens in section 4, code, identifiers, commands, file paths,
   verdict status values, or HTML markers. Write them exactly as listed.
 
@@ -50,23 +52,23 @@ whatever the output language is.
 
 | Token | Where it is matched |
 |-------|---------------------|
-| `<!-- kaji-verdict: step=<step> status=<STATUS> ... -->` (first line of a comment) | harness, `uv run kaji issue comment --verdict-*`, re-entry checks in skills |
+| `<!-- kaji-verdict: step=<step> status=<STATUS> ... -->` (first line of a comment) | harness, `kaji issue comment --verdict-*`, re-entry checks in skills |
 | `---VERDICT---` / `---END_VERDICT---` and the status values (`PASS`, `RETRY`, `BACK`, `BACK_*`, `ABORT`) | harness verdict parser |
-| `<!-- kaji-follow-up-issue: N -->` / `<!-- kaji-follow-up-parent: #N -->` | `issue-close` |
-| `<!-- kaji-design-attachment -->` (the line just before the attached design heading) | `i-dev-final-check` (duplicate attachment check) |
-| `## Pre-Handoff Review` | `issue-review-code` Step 1.4, `issue-implement/references/pre-handoff-review.md` |
-| `- **Route**:` (existing comments may have `- **経路**:`; read both) | `issue-review-code` Step 1.4 |
-| The five check-timing formats `- 即時` / `- 日付: YYYY-MM-DD 以降` / `- close: #<n> の close の後` / `- release: vX.Y.Z の後` / `- その他: <free text>` | `issue-close` § 3. Source of truth: [workflow_completion_criteria.md § Check timing formats](../../../docs/dev/workflow_completion_criteria.md#確認できる時期の書き方). Only the `<free text>` after `その他:` and the reason note in `（…）` at the end of a line follow the output language |
-| The fixed parts of the `issue-close` § 3 replacement lines: `- その他: 親の記載「` … `」は標準の書き方ではない` and `- その他: 親 Issue ` … `に確認できる時期の記載がない` | `issue-close` § 3 |
-| `> **Worktree**:` / `> **Branch**:` (the NOTE the harness writes) | `_shared/worktree-resolve.md`, `issue-close` |
+| `<!-- kaji-follow-up-issue: N -->` / `<!-- kaji-follow-up-parent: #N -->` | `kaji close finish`, `/kaji-maintainer-sweep` |
+| `## Pre-Handoff Review` | `kaji-issue-review-code` Step 1.4 (written by `kaji-issue-implement` Step 8.5) |
+| `- **Route**:` (existing comments may have `- **経路**:`; read both) | `kaji-issue-review-code` Step 1.4 |
+| The five check-timing formats `- 即時` / `- 日付: YYYY-MM-DD 以降` / `- close: #<n> の close の後` / `- release: vX.Y.Z の後` / `- その他: <free text>` | `kaji close finish`, `/kaji-maintainer-sweep`. Source of truth: [workflow_completion_criteria.md § Check timing formats](../../../.kaji/docs/dev/workflow_completion_criteria.md#check-timing-formats). Only the `<free text>` after `その他:` and the reason note in `（…）` at the end of a line follow the output language |
+| The fixed parts of the lines that replace a missing or non-standard timing: `- その他: 親の記載「` … `」は標準の書き方ではない` and `- その他: 親 Issue ` … `に確認できる時期の記載がない` | Written by `kaji close finish` |
+| `> **Worktree**:` / `> **Branch**:` / `> **Design**:` / `> **PR**:` (the NOTE that kaji commands write) | `_shared/worktree-resolve.md`, `kaji issue create-pr`, `kaji issue set-pr-note`, `kaji close` |
 | Labels such as `type:feature` / `type:bug` / `type:refactor` / `type:docs` | `startswith("type:")` in skills |
+| `## [Unreleased]` / `### BREAKING CHANGE` (CHANGELOG) | `kaji-release` |
 
 ## 5. Heading table
 
 The `ja` column is the exact text of the Japanese headings used before skills were translated. Writing in `ja`
 produces the same strings, so new and existing Issues share one set of headings.
 
-### Issue body (issue-create templates)
+### Issue body (kaji-issue-create templates)
 
 | English | ja |
 |---------|----|
@@ -74,7 +76,7 @@ produces the same strings, so new and existing Issues share one set of headings.
 | Purpose | 目的 |
 | Current problem | 現状の問題 |
 | Target state | 到達したい状態 |
-| Scope boundary (feat only, required) | スコープ境界（feat 専用・必須） |
+| Scope boundary | スコープ境界 |
 | Observed Behavior (OB) | Observed Behavior（OB） |
 | Expected Behavior (EB) | Expected Behavior（EB） |
 | Steps to Reproduce | 再現手順（Steps to Reproduce） |
@@ -91,7 +93,7 @@ produces the same strings, so new and existing Issues share one set of headings.
 | Decisions | 決定事項 |
 | Key decisions | 重要判断 |
 
-### Follow-up Issue body (issue-close template)
+### Follow-up Issue body (kaji-issue-close template)
 
 | English | ja |
 |---------|----|
@@ -102,7 +104,7 @@ produces the same strings, so new and existing Issues share one set of headings.
 | Completion and close policy | 完了と close 方針 |
 | Reference docs | 参照 docs |
 
-### Design document (issue-design)
+### Design document (kaji-issue-design)
 
 | English | ja |
 |---------|----|
@@ -129,4 +131,5 @@ produces the same strings, so new and existing Issues share one set of headings.
 | Pre-deadline checkpoint (implement) | 期限前 checkpoint（implement） |
 | Disposition table | 処置表 |
 | Remaining items | 残件表 |
+| Improvement suggestions | 改善の提案 |
 | Final check result | 最終チェック結果 |

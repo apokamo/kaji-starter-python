@@ -7,8 +7,9 @@ issue-driven development workflow (design → implement → review → PR) from 
 
 - Python project skeleton (`src/` layout / `uv` / `ruff` / `mypy` / `pytest` / `Makefile`)
 - kaji preinstalled (as a dev dependency; run it with `uv run kaji`)
-- Three workflow YAMLs (GitHub provider, claude single-agent setup)
-- 24 generalized skills (`.claude/skills/`; non-Claude agents reference them via `.agents/skills/`), including `/series-create` for validated sequential Issue plans
+- kaji's official workflows (`.kaji/wf/official/`: dev / docs / incident) and skills (`.claude/skills/`; non-Claude
+  agents reference them via `.agents/skills/`), unmodified, plus `/kaji-series-create` for validated sequential Issue plans
+- Profiles that choose the agent and model of each step (default: `claude-only`)
 
 Supported environments: Linux / macOS / WSL2 (native Windows is not supported — use WSL2).
 
@@ -16,9 +17,11 @@ Supported environments: Linux / macOS / WSL2 (native Windows is not supported �
 
 Prerequisites: [uv](https://docs.astral.sh/uv/) / [gh](https://cli.github.com/) /
 [jq](https://jqlang.org/) (the workflow skills call it from shell steps; check with `jq --version`) /
-an agent CLI (the default is [Claude Code](https://claude.com/claude-code); switch to
-codex with `scripts/set_agent.py`, which keeps kaji-owned `.kaji/wf/official/**`
-read-only and writes the converted variants under `.kaji/wf/custom/**`).
+an agent CLI (the default is [Claude Code](https://claude.com/claude-code)). To use another setup, choose a profile
+of `.kaji/config.toml`: `codex-only`, `default` (Claude Code creates, Codex reviews), or `thorough` (Claude Code with
+higher effort). Pass it once with `kaji run --profile <name>`, or set `[execution] profile` in `.kaji/config.toml`
+(everyone) or `.kaji/config.local.toml` (only you).
+
 The default `headless` runner needs no terminal. To use the interactive terminal runner
 (`execution.agent_runner = "interactive_terminal"`), set `interactive_terminal_backend = "herdr"` and
 run kaji inside a Herdr 0.8.2+ pane (tmux is not needed). Herdr is the default and only backend: the
@@ -70,6 +73,10 @@ scripts/setup_labels.sh                    # create type:*, epic, and incident l
 uv run kaji issue create --title "..." --body-file issue.md --label type:feature
 uv run kaji run .kaji/wf/official/dev.yaml <issue-id>
 ```
+
+`uv run kaji doctor` checks the setup without changing anything. After the PR is created, the workflow waits up to about
+a minute for a Codex auto-review (`chatgpt-codex-connector[bot]`); without that bot it continues with the bundled
+`/kaji-review` skill.
 
 GitHub labels (`type:*`, `epic`, and `incident:*`) are not copied by "Use this template", so create them once with
 `scripts/setup_labels.sh` (the workflow's issue creation depends on these labels).

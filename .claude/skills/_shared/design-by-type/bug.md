@@ -1,26 +1,13 @@
 # Design by Type: bug (bug fix)
 
-Structure guidelines for writing the design document of an Issue labeled `type:bug`.
+What the design document of an Issue labeled `type:bug` adds to the template in Step 2 of `kaji-issue-design`.
+The template is the base. Sections marked "(added section)" are not in the template; the mark is not part of the
+section name.
 
 Write the design document in the output language: follow [_shared/output-language.md](../output-language.md).
 The section names below are English names; write them in the output language as that file says.
 
-## Nature of a bug design
-
-- The premise is that "existing behavior is broken". First pin down **What** (the correct behavior) and **Why** (the
-  gap from the current state).
-- As a rule, no new interface design. The main work is correcting the behavior of an existing interface.
-- If implementation starts while the reproduction conditions are vague, the place you think you fixed and the root
-  cause drift apart → **pin down the reproduction steps in the design document**.
-
-## Required sections
-
-### 1. Summary (1–2 sentences)
-
-- One sentence on **what** differs from expectations, and in which module / command / API.
-- Example: "When `--config` is given, the CLI does not read the configuration file and runs with the default values"
-
-### 2. Background and purpose (OB / EB required)
+## Background and purpose (OB / EB required)
 
 Write the following two sections explicitly separated:
 
@@ -29,10 +16,7 @@ Write the following two sections explicitly separated:
 - **Expected Behavior (EB)**: the correct behavior. Back it up with primary sources (specifications, existing tests,
   user requirements).
 
-> **Bettenburg et al. (2008)**: a good bug report has OB + EB + steps-to-reproduce. The design document also writes
-> these three separately.
-
-### 3. Steps to reproduce
+## Steps to reproduce (added section)
 
 List the minimal reproduction environment and steps, numbered:
 
@@ -40,10 +24,11 @@ List the minimal reproduction environment and steps, numbered:
 2. Command to run / operations
 3. Observed output (OB)
 
-A bug that cannot be reproduced must not enter the design phase → gather reproducible information in the Issue body,
-then start again.
+Write these steps in every case. Design a bug only when it has been reproduced, or when a real-world failure log shows
+the OB and a permanent regression test can verify the EB. Otherwise, gather the evidence in the Issue body, then start
+again.
 
-### 4. Root cause
+## Root cause (added section)
 
 Write the results of the code investigation. Not just "fix this place", but:
 
@@ -51,60 +36,38 @@ Write the results of the code investigation. Not just "fix this place", but:
 - **Since when** it has been broken (`git blame` or the related PR number)
 - The results of checking whether **other places are broken by the same cause**
 
-### 5. Interface
+## Interface
 
 In a bug fix, the interface is kept as a rule. If it changes:
 
 - State before / after explicitly
 - Assess backward compatibility (impact on existing callers)
 
-### 6. Change scope
+## Change scope (added section)
 
 - State the affected modules and files explicitly
-- This project is a single Python stack. Scope branching is not handled
 
-### 7. Approach (fix approach)
+## Approach (fix approach)
 
-- Prefer the least invasive fix (keep the impact local)
-- Avoid mixing in refactoring (if you must, a separate Issue is recommended)
+- Choose the fix that removes the root cause and leaves the whole simplest. Do not choose by the size of the change.
+- Do not mix in refactoring unrelated to the bug. A structural change that removes the root cause is part of the fix:
+  write it in the change scope and the test strategy.
 
-### 8. Test strategy (reproduction test required)
+## Test strategy (reproduction test required)
 
 **bug-specific rule**: always define at least one reproduction test (regression test) that is Red before the fix.
 This cannot be omitted.
 
-> **Escape clause (real logs instead of a pre-implementation Red)**: if the bug Issue body or a linked page has a
-> real-world failure log that directly shows the OB (a failing command, an error message, an exit code, an API
-> response, the run log of a related Issue/PR, and so on), and the permanent regression test verifies the EB that
-> corresponds to that OB, that real log may be treated **in place of the pre-implementation Red evidence**. Even then,
-> the permanent regression test itself (Green after the fix) is required and cannot be omitted. If the real log does
-> not correspond to the OB, or the reason is merely saving effort, shortening run time, or after-the-fact convenience,
-> the substitution is not allowed.
+A real-world failure log that directly shows the OB can replace the evidence of the failure before the fix. The
+conditions are in
+[workflow_completion_criteria.md § Items to check additionally per type](../../../../.kaji/docs/dev/workflow_completion_criteria.md#items-to-check-additionally-per-type).
+The regression test itself still cannot be omitted.
 
-Follow the size definitions in [docs/dev/testing-convention.md](../../../../docs/dev/testing-convention.md) and choose
-the size to match the layer of the root cause:
-
-- Pure logic → Small
-- File I/O / subprocess / internal service integration → Medium
-- External API / E2E → Large
-
-Write the reproduction test so that it asserts the OB; the design is verified when it changes from FAIL before the fix
+Write the reproduction test so that it asserts the EB; the design is verified when it changes from FAIL before the fix
 to PASS after the fix.
 
-### 9. Affected documents
+## Affected documents
 
-- If specifications (`README.md`, `docs/reference/`, `docs/dev/`) describe the OB as the "correct
+- If specifications (`docs/cli-guides/`, the coding conventions of the `develop` procedure, `docs/dev/`) describe the OB as the "correct
   behavior", they are targets of the fix
-- Entries in the `CHANGELOG` / release notes (only if the project keeps them)
-
-### 10. References
-
-- Numbers of similar past Issues / PRs
-- Related primary sources (the relevant part of specifications, API references)
-
-## Common findings
-
-- Vague reproduction steps → CR in review-design
-- A shallow root cause investigation that only says "fix this place" without **why**
-- The reproduction test is not stated in the design document
-- Refactoring mixed in (out of scope)
+- Entries in the `CHANGELOG` / release notes (when the repository uses them)

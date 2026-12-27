@@ -3,7 +3,7 @@
 # 各 key の解説: docs/reference/configuration.md
 
 [paths]
-artifacts_dir = ".kaji/artifacts"
+artifacts_dir = ".kaji-artifacts"
 skill_dir = ".claude/skills"
 # design_dir = "designs/issues"     # 設計書 directory。未設定 = 既定 "draft/design"
 
@@ -14,10 +14,42 @@ language = "en"
 
 [execution]
 default_timeout = 2400
+profile = "claude-only"             # 既定の profile（下の [profiles]）。個人の選択は .kaji/config.local.toml に書く
 agent_runner = "headless"           # "headless"（既定） | "interactive_terminal"（backend は下記。herdr を推奨）
 # interactive_terminal_backend = "herdr"  # "herdr" のみ（既定。Herdr 0.8.2+ の pane 内で実行）。"tmux" は kaji v0.24.0 で廃止され、指定すると headless でも設定読込エラー。interactive_terminal のときのみ作用
 # failure_triage = true             # 失敗分類・証跡コメント・incident 集約（既定 true）
 # auto_recover = false              # recovery chain ごと1回の自動再開を許可（強い副作用のため opt-in）
+
+# workflow の step が宣言する tier を agent / model / effort に対応づける。選び方の優先順:
+#   kaji run --profile > .kaji/config.local.toml の [execution] profile > このファイルの [execution] profile
+# default / claude-only / codex-only は kaji v0.33.0 の雛形と同じ値。thorough は claude のみの品質優先版。
+[profiles.default.tiers]
+create-strong   = { agent = "claude", model = "opus", effort = "high" }
+create-standard = { agent = "claude", model = "opus", effort = "medium" }
+check-strong    = { agent = "codex", model = "gpt-6.3-astra", effort = "medium" }
+check-standard  = { agent = "codex", model = "gpt-6.1-sol", effort = "medium" }
+routine         = { agent = "codex", model = "gpt-6.1-terra", effort = "medium" }
+
+[profiles.claude-only.tiers]
+create-strong   = { agent = "claude", model = "opus", effort = "high" }
+create-standard = { agent = "claude", model = "opus", effort = "medium" }
+check-strong    = { agent = "claude", model = "opus", effort = "high" }
+check-standard  = { agent = "claude", model = "opus", effort = "medium" }
+routine         = { agent = "claude", model = "sonnet", effort = "medium" }
+
+[profiles.codex-only.tiers]
+create-strong   = { agent = "codex", model = "gpt-6-astra", effort = "high" }
+create-standard = { agent = "codex", model = "gpt-6-astra", effort = "high" }
+check-strong    = { agent = "codex", model = "gpt-6-astra", effort = "high" }
+check-standard  = { agent = "codex", model = "gpt-6-astra", effort = "medium" }
+routine         = { agent = "codex", model = "gpt-6.1-terra", effort = "medium" }
+
+[profiles.thorough.tiers]
+create-strong   = { agent = "claude", model = "opus", effort = "xhigh" }
+create-standard = { agent = "claude", model = "opus", effort = "high" }
+check-strong    = { agent = "claude", model = "opus", effort = "high" }
+check-standard  = { agent = "claude", model = "opus", effort = "high" }
+routine         = { agent = "claude", model = "sonnet", effort = "medium" }
 
 # incident ラベルは scripts/setup_labels.sh が作る旧名（`incident` / `incident:*`）を使う。
 # kaji v0.21.0 以降の既定名は `kaji:incident` 系のため、旧名を明示して setup_labels.sh と揃える。

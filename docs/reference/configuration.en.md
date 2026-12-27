@@ -11,11 +11,13 @@ Repository-wide settings for kaji. The authoritative spec for every key lives in
 
 | key | Value in this repository | Notes |
 |-----|--------------------------|-------|
-| `paths.artifacts_dir` | `.kaji/artifacts` | Output location for run logs / records (gitignored; see § Run log output location) |
+| `paths.artifacts_dir` | `.kaji-artifacts` | Output location for run logs / records (gitignored; see § Run log output location) |
 | `paths.skill_dir` | `.claude/skills` | Location of the canonical skills |
 | `paths.design_dir` | unset (`draft/design`) | Location of design documents (repository-relative path). To change it, enable the commented example in `.kaji/config.toml` |
 | `output.language` | `en` | Language of the Issue comments, Issue / PR bodies, design documents, and verdict text that agents write (a BCP 47 style tag, for example `ja`). Reports that kaji writes itself are always in English. Skills started by hand get the effective value with `uv run kaji config output-language`. Not overridden by `.kaji/config.local.toml` |
 | `execution.default_timeout` | `2400` | Per-step timeout in seconds |
+| `execution.profile` | `claude-only` | The profile that maps the `tier` of each workflow step to agent / model / effort. Override it with `kaji run --profile` or `.kaji/config.local.toml` (`make validate-workflows` checks every profile) |
+| `profiles.<name>.tiers` | `default` / `claude-only` / `codex-only` / `thorough` | agent / model / effort of each tier. Allowed only in `.kaji/config.toml` |
 | `execution.agent_runner` | `headless` | Set to `interactive_terminal` to run the agent in a terminal pane (the `herdr` backend must run inside a Herdr 0.8.2+ pane; `headless` needs no terminal) |
 | `execution.interactive_terminal_backend` | unset (`herdr`) | Backend used when `agent_runner = "interactive_terminal"`. The only value is `herdr` (the default; only starts inside a Herdr 0.8.2+ pane; tmux is not needed). **The tmux backend was removed in kaji v0.24.0**: `"tmux"` in either `.kaji/config.toml` or `.kaji/config.local.toml` fails config loading even for headless runs. Remove it from both files or change it to `herdr`. See [Migrating from tmux](https://github.com/apokamo/kaji/blob/main/docs/cli-guides/interactive-terminal-runner.md#migrating-from-tmux) in kaji |
 | `execution.failure_triage` | `true` (default) | Classifies ERROR and eligible ABORT results, then records evidence comments, artifacts, and incident aggregation |
@@ -24,13 +26,13 @@ Repository-wide settings for kaji. The authoritative spec for every key lives in
 | `provider.type` | `github` | Repository's default provider. kaji supports only `github` (`local` was removed in kaji v0.23.0 and is now a configuration error) |
 | `provider.github.repo` | `<owner>/<repo>` | **Must be replaced when using the template, and committed before running any workflow** (if left uncommitted, the setting change leaks into your first feature PR) |
 | `provider.github.default_branch` | `main` | |
-| `provider.github.git_remote` | `origin` | Remote used for git push / fetch inside skills. Together with `default_branch`, `<git_remote>/<default_branch>` (after `git fetch`) is the base of `issue-start` worktrees, of feature-branch diff ranges in review skills, and of the baseline check's implementation-commit test |
+| `provider.github.git_remote` | `origin` | Remote used for git push / fetch inside skills. Together with `default_branch`, `<git_remote>/<default_branch>` (after `git fetch`) is the base of `kaji-issue-start` worktrees, of feature-branch diff ranges in review skills, and of the baseline check's implementation-commit test |
 
 ## Run log output location
 
 `kaji run` writes its execution records in a structured form under
-**`.kaji/artifacts/<issue>/` (gitignored)**. The location is defined by `paths.artifacts_dir`
-(default `.kaji/artifacts`).
+**`.kaji-artifacts/<issue>/` (gitignored)**. The location is defined by `paths.artifacts_dir`
+(default `.kaji-artifacts`).
 
 | Path | Contents |
 |------|----------|
@@ -40,9 +42,9 @@ Repository-wide settings for kaji. The authoritative spec for every key lives in
 | `progress.md` / `session-state.json` | Progress / resume state |
 
 - `kaji run` also streams progress to **stdout**. Since the complete log is kept under
-  `.kaji/artifacts/`, redirecting it is normally unnecessary.
+  `.kaji-artifacts/`, redirecting it is normally unnecessary.
 - If you want to keep stdout in a separate file, **do not place it at the repository root**.
-  An untracked file at the repo root is detected by the `issue-close` safety guard and aborts
+  An untracked file at the repo root is detected by the `kaji-issue-close` safety guard and aborts
   the merge. Write it to the scratch `tmp/` directory (gitignored) or outside the repository.
   As a safety net, `.gitignore` also ignores `*.log`.
 
@@ -57,7 +59,7 @@ for details.
 A per-user overlay. Create it by hand when you need machine-specific values; it overrides only
 `[execution]` / `[provider]` values, per key. `[paths]` / `[incident]` are not overlaid (only the
 tracked `.kaji/config.toml` is read). Never commit it. `git worktree add` does not carry it over, so
-`issue-start` symlinks the main overlay into the worktree.
+`kaji-issue-start` symlinks the main overlay into the worktree.
 
 ## `.env` / `.env.example`
 
@@ -70,5 +72,5 @@ tracked `.kaji/config.toml` is read). Never commit it. `git worktree add` does n
 | Path | Handling | Reason |
 |------|----------|--------|
 | `.kaji/config.toml` / `.kaji/wf/` | tracked | Repository-wide settings / workflow definitions |
-| `.kaji/artifacts/` | ignored | Run logs (they grow large) |
+| `.kaji-artifacts/` | ignored | Run logs (they grow large) |
 | `.kaji/config.local.toml` | ignored | Per-user overlay |

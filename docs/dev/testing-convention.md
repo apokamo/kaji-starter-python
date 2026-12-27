@@ -70,6 +70,6 @@ make test-large    # pytest -m large
 
 ## Baseline failure の扱い
 
-変更前から失敗がある場合は、[baseline-check.md](baseline-check.md) の構造化 artifact と
-`python -m kaji_harness.scripts.baseline_precheck --compare` を使い、新規 FAILED/ERROR のみを
+変更前から失敗がある場合は、[baseline-check.md](../../.kaji/docs/dev/baseline-check.md) の構造化 artifact と
+`--compare` を使い、新規 FAILED/ERROR のみを
 regression とする。Issue コメントや pytest の表示文字列を比較の正本にしない。
